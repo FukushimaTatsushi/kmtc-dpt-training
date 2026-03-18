@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KMTC Japan - 開発推進チーム 新人教育資料</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['Inter', 'Noto Sans JP', 'sans-serif'] },
+      colors: {
+        ocean: { 50: '#eef7ff', 100: '#d9edff', 200: '#bce0ff', 300: '#8ecdff', 400: '#59b0ff', 500: '#338eff', 600: '#1a6cf5', 700: '#1355e1', 800: '#1645b6', 900: '#183d8f', 950: '#0c1f4a' },
+        sea: { 50: '#f0fafb', 100: '#d9f2f4', 200: '#b7e5ea', 300: '#85d1da', 400: '#4db5c2', 500: '#3199a8', 600: '#2b7c8e', 700: '#276574', 800: '#265360', 900: '#244652' },
+        kmtc: { blue: '#003B7B', navy: '#001F4D', sky: '#0072CE', light: '#4DA8E8' },
+      },
+      animation: {
+        'wave': 'wave 8s ease-in-out infinite',
+        'wave-slow': 'wave 12s ease-in-out infinite',
+        'wave-slower': 'wave 16s ease-in-out infinite',
+        'float': 'float 6s ease-in-out infinite',
+        'slide-up': 'slideUp 0.6s cubic-bezier(0.4,0,0.2,1) forwards',
+        'ship': 'ship 20s linear infinite',
+        'pulse-slow': 'pulse 3s ease-in-out infinite',
+      },
+      keyframes: {
+        wave: {
+          '0%, 100%': { transform: 'translateX(0) translateY(0)' },
+          '50%': { transform: 'translateX(-25px) translateY(8px)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+        slideUp: {
+          from: { opacity: '0', transform: 'translateY(30px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        ship: {
+          '0%': { transform: 'translateX(110vw)' },
+          '100%': { transform: 'translateX(-20vw)' },
+        },
+      },
+    },
+  },
+}
+</script>
+<style>
+  html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+
+  /* Corrugation (rib) texture overlay for entire site */
+  .corrugation-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.06) 0px,
+      rgba(255,255,255,0.03) 2px,
+      transparent 4px,
+      rgba(0,0,0,0.03) 6px,
+      rgba(0,0,0,0.06) 8px,
+      rgba(0,0,0,0.03) 10px,
+      transparent 12px,
+      rgba(255,255,255,0.03) 14px,
+      rgba(255,255,255,0.06) 16px
+    );
+  }
+  /* Slightly stronger corrugation for dark slides */
+  .corrugation-dark {
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.08) 0px,
+      rgba(255,255,255,0.04) 2px,
+      transparent 4px,
+      rgba(0,0,0,0.04) 6px,
+      rgba(0,0,0,0.08) 8px,
+      rgba(0,0,0,0.04) 10px,
+      transparent 12px,
+      rgba(255,255,255,0.04) 14px,
+      rgba(255,255,255,0.08) 16px
+    );
+  }
+
+  /* Ocean gradient backgrounds */
+  .bg-ocean-hero {
+    background: linear-gradient(180deg, #e8f4fd 0%, #c5e3f6 30%, #89c4e1 60%, #4da8e8 85%, #0072CE 100%);
+  }
+  .bg-ocean-light {
+    background: linear-gradient(180deg, #f0f7fc 0%, #e1eff8 50%, #cce4f3 100%);
+  }
+  .bg-ocean-mid {
+    background: linear-gradient(180deg, #0072CE 0%, #005BA8 40%, #003B7B 100%);
+  }
+  .bg-ocean-deep {
+    background: linear-gradient(180deg, #001F4D 0%, #002D6B 50%, #003B7B 100%);
+  }
+
+  /* Wave SVG backgrounds */
+  .wave-bottom::after {
+    content: '';
+    position: absolute;
+    bottom: 60px;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath fill='rgba(255,255,255,0.08)' d='M0,64 C360,120 720,0 1080,64 C1260,96 1350,80 1440,64 L1440,120 L0,120Z'/%3E%3C/svg%3E") repeat-x;
+    background-size: 1440px 120px;
+    pointer-events: none;
+  }
+
+  .wave-top-light::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80'%3E%3Cpath fill='rgba(0,114,206,0.06)' d='M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,0 L0,0Z'/%3E%3C/svg%3E") repeat-x;
+    background-size: 1440px 80px;
+    pointer-events: none;
+  }
+
+  /* Container ship silhouette */
+  .ship-silhouette {
+    position: absolute;
+    bottom: 80px;
+    width: 180px;
+    height: 50px;
+    opacity: 0.06;
+    animation: ship 20s linear infinite;
+  }
+
+  /* Glass card for light bg */
+  .card-light {
+    background: rgba(255,255,255,0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(0,59,123,0.1);
+    box-shadow: 0 4px 24px rgba(0,59,123,0.06);
+  }
+  .card-light:hover {
+    background: rgba(255,255,255,0.9);
+    border-color: rgba(0,114,206,0.25);
+    box-shadow: 0 8px 32px rgba(0,114,206,0.1);
+    transform: translateY(-4px);
+  }
+
+  /* Glass card for dark bg */
+  .card-ocean {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+  }
+  .card-ocean:hover {
+    background: rgba(255,255,255,0.18);
+    border-color: rgba(255,255,255,0.3);
+    transform: translateY(-4px);
+  }
+
+  .card-shine::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,#0072CE,#4DA8E8); opacity:0; transition:opacity 0.3s; border-radius: 16px 16px 0 0; }
+  .card-shine:hover::before { opacity:1; }
+</style>
+</head>
+<body class="bg-ocean-light font-sans">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ===== Ocean Waves Background =====
+const OceanWaves = ({ variant = 'light' }) => {
+  if (variant === 'hero') return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {/* Clouds */}
+      <div className="absolute top-[12%] left-[10%] w-32 h-10 bg-white/40 rounded-full blur-md animate-wave-slow" />
+      <div className="absolute top-[8%] right-[15%] w-48 h-12 bg-white/30 rounded-full blur-lg animate-wave-slower" />
+      <div className="absolute top-[18%] left-[45%] w-24 h-8 bg-white/25 rounded-full blur-md animate-wave" />
+      {/* Container ship with cargo */}
+      <ContainerShipFull className="bottom-[68px] w-[380px] animate-ship" />
+      {/* Port cranes */}
+      <PortCrane className="right-[8%] bottom-[60px]" />
+      <PortCrane className="right-[18%] bottom-[60px]" flip />
+      {/* Container stack decoration */}
+      <ContainerStack position="left" className="opacity-60" />
+      {/* Waves */}
+      <svg className="absolute bottom-[60px] left-0 w-[200%] animate-wave" viewBox="0 0 2880 100" preserveAspectRatio="none" style={{height:'60px'}}>
+        <path fill="rgba(0,114,206,0.15)" d="M0,50 C240,90 480,10 720,50 C960,90 1200,10 1440,50 C1680,90 1920,10 2160,50 C2400,90 2640,10 2880,50 L2880,100 L0,100Z"/>
+      </svg>
+      <svg className="absolute bottom-[60px] left-0 w-[200%] animate-wave-slow" viewBox="0 0 2880 100" preserveAspectRatio="none" style={{height:'45px'}}>
+        <path fill="rgba(0,59,123,0.1)" d="M0,60 C360,20 720,80 1080,40 C1440,0 1800,80 2160,40 C2520,0 2700,50 2880,30 L2880,100 L0,100Z"/>
+      </svg>
+    </div>
+  );
+
+  if (variant === 'dark') return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      <ContainerStackDark position="right" />
+      <ContainerStackDark position="left" className="opacity-50" />
+      <svg className="absolute bottom-[60px] left-0 w-[200%] animate-wave" viewBox="0 0 2880 100" preserveAspectRatio="none" style={{height:'50px'}}>
+        <path fill="rgba(255,255,255,0.05)" d="M0,50 C240,90 480,10 720,50 C960,90 1200,10 1440,50 C1680,90 1920,10 2160,50 C2400,90 2640,10 2880,50 L2880,100 L0,100Z"/>
+      </svg>
+    </div>
+  );
+
+  // light
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none wave-top-light">
+      <ContainerStack position="right" />
+      <svg className="absolute bottom-[60px] left-0 w-[200%] animate-wave-slow" viewBox="0 0 2880 80" preserveAspectRatio="none" style={{height:'40px'}}>
+        <path fill="rgba(0,114,206,0.05)" d="M0,40 C360,70 720,10 1080,40 C1440,70 1800,10 2160,40 C2520,70 2700,30 2880,40 L2880,80 L0,80Z"/>
+      </svg>
+    </div>
+  );
+};
+
+// ===== Container SVG Components =====
+// Unique ID counter for SVG defs
+let _cid = 0;
+const Container = ({ x, y, w, h, color, opacity = 1, label = '' }) => {
+  const id = `c${_cid++}`;
+  // Corrugation/rib spacing - tight like real containers
+  const ridgeCount = Math.max(12, Math.round(w / 1.8));
+  const ridgeSpacing = w / ridgeCount;
+  // Frame inset
+  const frame = Math.max(1, h * 0.06);
+  const cornerR = Math.min(2, h * 0.05);
+  return (
+    <g>
+      {/* Gradient defs for 3D corrugation effect */}
+      <defs>
+        <linearGradient id={`${id}-corr`} x1="0" y1="0" x2={ridgeSpacing} y2="0" gradientUnits="userSpaceOnUse" spreadMethod="repeat">
+          <stop offset="0%" stopColor="white" stopOpacity={0.45 * opacity}/>
+          <stop offset="15%" stopColor="white" stopOpacity={0.25 * opacity}/>
+          <stop offset="30%" stopColor="black" stopOpacity={0.02 * opacity}/>
+          <stop offset="50%" stopColor="black" stopOpacity={0.18 * opacity}/>
+          <stop offset="70%" stopColor="black" stopOpacity={0.02 * opacity}/>
+          <stop offset="85%" stopColor="white" stopOpacity={0.25 * opacity}/>
+          <stop offset="100%" stopColor="white" stopOpacity={0.45 * opacity}/>
+        </linearGradient>
+        <linearGradient id={`${id}-depth`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="white" stopOpacity={0.15 * opacity}/>
+          <stop offset="50%" stopColor="white" stopOpacity={0}/>
+          <stop offset="100%" stopColor="black" stopOpacity={0.1 * opacity}/>
+        </linearGradient>
+        <clipPath id={`${id}-clip`}>
+          <rect x={x} y={y} width={w} height={h} rx={cornerR}/>
+        </clipPath>
+      </defs>
+      {/* Base color */}
+      <rect x={x} y={y} width={w} height={h} rx={cornerR} fill={color} opacity={opacity}/>
+      {/* Corrugation ridges overlay */}
+      <rect x={x} y={y} width={w} height={h} rx={cornerR} fill={`url(#${id}-corr)`} clipPath={`url(#${id}-clip)`}/>
+      {/* Top-bottom depth shading */}
+      <rect x={x} y={y} width={w} height={h} rx={cornerR} fill={`url(#${id}-depth)`}/>
+      {/* Top frame rail */}
+      <rect x={x} y={y} width={w} height={frame} rx={cornerR} fill="white" opacity={opacity * 0.08}/>
+      {/* Bottom frame rail */}
+      <rect x={x} y={y+h-frame} width={w} height={frame} rx={cornerR} fill="black" opacity={opacity * 0.06}/>
+      {/* Left frame */}
+      <rect x={x} y={y} width={frame*0.7} height={h} fill="white" opacity={opacity * 0.05}/>
+      {/* Right frame */}
+      <rect x={x+w-frame*0.7} y={y} width={frame*0.7} height={h} fill="black" opacity={opacity * 0.04}/>
+      {/* Door area (center double doors) */}
+      <rect x={x + w*0.38} y={y + frame + 1} width={w*0.24} height={h - frame*2 - 2} rx="0.5" fill="black" opacity={opacity * 0.04}/>
+      <line x1={x + w*0.5} y1={y + frame + 1} x2={x + w*0.5} y2={y + h - frame - 1} stroke="black" strokeWidth="0.6" opacity={opacity * 0.08}/>
+      {/* Door handles */}
+      <rect x={x + w*0.47} y={y + h*0.35} width={1.2} height={h*0.3} rx="0.5" fill="white" opacity={opacity * 0.12}/>
+      <rect x={x + w*0.52} y={y + h*0.35} width={1.2} height={h*0.3} rx="0.5" fill="white" opacity={opacity * 0.12}/>
+      {/* Corner castings (4 corners) */}
+      {[[x+1, y+1], [x+w-4, y+1], [x+1, y+h-4], [x+w-4, y+h-4]].map(([cx,cy], i) => (
+        <rect key={i} x={cx} y={cy} width={3} height={3} rx="0.5" fill="white" opacity={opacity * 0.08}/>
+      ))}
+      {/* Optional label text */}
+      {label && w > 30 && (
+        <text x={x + w*0.5} y={y + h*0.55} textAnchor="middle" fontSize={Math.min(h*0.28, 8)} fontWeight="800" fill="white" opacity={opacity * 0.25} fontFamily="Arial, sans-serif">{label}</text>
+      )}
+    </g>
+  );
+};
+
+// Stacked containers — 40ft proportions (w:h ≈ 4.5:1), solid look
+const CW = 100; // 40ft container width
+const CH = 22;  // 40ft container height (realistic ratio)
+const CG = 2;   // gap between containers
+const ContainerStack = ({ className = '', position = 'right' }) => (
+  <svg className={`absolute pointer-events-none ${position === 'right' ? 'right-0 bottom-16' : 'left-0 bottom-16'} ${className}`} width="320" height="200" viewBox="0 0 320 200" fill="none">
+    {/* Ground / rail */}
+    <rect x="0" y="191" width="320" height="2" fill="#003B7B" opacity="0.12"/>
+    {/* Row 1 (bottom) - 3 containers wide */}
+    <Container x={2} y={167} w={CW} h={CH} color="#003B7B" opacity={0.70} label="KMTC"/>
+    <Container x={2+CW+CG} y={167} w={CW} h={CH} color="#2E7D32" opacity={0.55}/>
+    <Container x={2+(CW+CG)*2} y={167} w={CW} h={CH} color="#004D73" opacity={0.60}/>
+    {/* Row 2 */}
+    <Container x={2} y={167-CH-CG} w={CW} h={CH} color="#8B1A1A" opacity={0.50}/>
+    <Container x={2+CW+CG} y={167-CH-CG} w={CW} h={CH} color="#003B7B" opacity={0.60} label="KMTC"/>
+    <Container x={2+(CW+CG)*2} y={167-CH-CG} w={CW} h={CH} color="#37474F" opacity={0.50}/>
+    {/* Row 3 */}
+    <Container x={2} y={167-(CH+CG)*2} w={CW} h={CH} color="#1A237E" opacity={0.45}/>
+    <Container x={2+CW+CG} y={167-(CH+CG)*2} w={CW} h={CH} color="#004D73" opacity={0.50}/>
+    <Container x={2+(CW+CG)*2} y={167-(CH+CG)*2} w={CW} h={CH} color="#003B7B" opacity={0.45} label="KMTC"/>
+    {/* Row 4 */}
+    <Container x={2} y={167-(CH+CG)*3} w={CW} h={CH} color="#004D73" opacity={0.38}/>
+    <Container x={2+CW+CG} y={167-(CH+CG)*3} w={CW} h={CH} color="#003B7B" opacity={0.42} label="KMTC"/>
+    <Container x={2+(CW+CG)*2} y={167-(CH+CG)*3} w={CW} h={CH} color="#2E7D32" opacity={0.32}/>
+    {/* Row 5 (top) - 2 containers */}
+    <Container x={2} y={167-(CH+CG)*4} w={CW} h={CH} color="#003B7B" opacity={0.30} label="KMTC"/>
+    <Container x={2+CW+CG} y={167-(CH+CG)*4} w={CW} h={CH} color="#37474F" opacity={0.25}/>
+  </svg>
+);
+
+// Stacked containers for dark slides — 40ft proportions
+const CDW = 90;  // dark 40ft width
+const CDH = 20;  // dark 40ft height
+const ContainerStackDark = ({ className = '', position = 'right' }) => (
+  <svg className={`absolute pointer-events-none ${position === 'right' ? 'right-0 bottom-16' : 'left-0 bottom-16'} ${className}`} width="290" height="180" viewBox="0 0 290 180" fill="none">
+    <rect x="0" y="172" width="290" height="1.5" fill="white" opacity="0.08"/>
+    {/* Row 1 (bottom) - 3 containers */}
+    <Container x={2} y={150} w={CDW} h={CDH} color="#4FC3F7" opacity={0.35} label="KMTC"/>
+    <Container x={2+CDW+CG} y={150} w={CDW} h={CDH} color="#78909C" opacity={0.28}/>
+    <Container x={2+(CDW+CG)*2} y={150} w={CDW} h={CDH} color="#5C6BC0" opacity={0.30}/>
+    {/* Row 2 */}
+    <Container x={2} y={150-CDH-CG} w={CDW} h={CDH} color="#455A64" opacity={0.25}/>
+    <Container x={2+CDW+CG} y={150-CDH-CG} w={CDW} h={CDH} color="#42A5F5" opacity={0.32} label="KMTC"/>
+    <Container x={2+(CDW+CG)*2} y={150-CDH-CG} w={CDW} h={CDH} color="#546E7A" opacity={0.26}/>
+    {/* Row 3 */}
+    <Container x={2} y={150-(CDH+CG)*2} w={CDW} h={CDH} color="#37474F" opacity={0.22}/>
+    <Container x={2+CDW+CG} y={150-(CDH+CG)*2} w={CDW} h={CDH} color="#4FC3F7" opacity={0.28} label="KMTC"/>
+    <Container x={2+(CDW+CG)*2} y={150-(CDH+CG)*2} w={CDW} h={CDH} color="#78909C" opacity={0.22}/>
+    {/* Row 4 */}
+    <Container x={2} y={150-(CDH+CG)*3} w={CDW} h={CDH} color="#42A5F5" opacity={0.18} label="KMTC"/>
+    <Container x={2+CDW+CG} y={150-(CDH+CG)*3} w={CDW} h={CDH} color="#607D8B" opacity={0.16}/>
+    <Container x={2+(CDW+CG)*2} y={150-(CDH+CG)*3} w={CDW} h={CDH} color="#455A64" opacity={0.14}/>
+    {/* Row 5 (top) - 2 */}
+    <Container x={2} y={150-(CDH+CG)*4} w={CDW} h={CDH} color="#546E7A" opacity={0.14}/>
+    <Container x={2+CDW+CG} y={150-(CDH+CG)*4} w={CDW} h={CDH} color="#42A5F5" opacity={0.16} label="KMTC"/>
+  </svg>
+);
+
+// Single container icon for cards — technical style
+const ContainerIcon = ({ color = '#0072CE', className = '' }) => (
+  <svg className={className} width="48" height="48" viewBox="0 0 48 48" fill="none">
+    <rect x="4" y="12" width="40" height="24" rx="1" fill={color} opacity="0.15"/>
+    {/* Corrugation lines */}
+    {Array.from({length: 16}, (_, i) => (
+      <line key={i} x1={6 + i * 2.4} y1="13" x2={6 + i * 2.4} y2="35" stroke={color} strokeWidth="0.4" opacity={i % 2 === 0 ? 0.15 : 0.08}/>
+    ))}
+    {/* Door seam */}
+    <line x1="24" y1="14" x2="24" y2="34" stroke={color} strokeWidth="0.8" opacity="0.25"/>
+    {/* Corner castings */}
+    <rect x="5" y="13" width="3" height="2.5" rx="0.3" fill={color} opacity="0.18"/>
+    <rect x="40" y="13" width="3" height="2.5" rx="0.3" fill={color} opacity="0.18"/>
+    <rect x="5" y="32.5" width="3" height="2.5" rx="0.3" fill={color} opacity="0.18"/>
+    <rect x="40" y="32.5" width="3" height="2.5" rx="0.3" fill={color} opacity="0.18"/>
+  </svg>
+);
+
+// Container ship — realistic proportions
+const ContainerShipFull = ({ className = '' }) => (
+  <svg className={`absolute pointer-events-none ${className}`} viewBox="0 0 420 130" fill="none">
+    {/* Hull - proper ship shape with bow and stern */}
+    <path d="M10,90 L35,90 Q50,90 55,75 L60,60 L310,55 L315,60 Q380,58 395,75 L400,90 L410,90 L405,105 L15,105 Z" fill="#001F4D" opacity="0.14"/>
+    {/* Hull bottom / waterline stripe */}
+    <path d="M22,98 L398,98 L405,105 L15,105 Z" fill="#8B0000" opacity="0.10"/>
+    {/* Hull line detail */}
+    <line x1="58" y1="75" x2="395" y2="73" stroke="#001F4D" strokeWidth="0.8" opacity="0.06"/>
+    {/* Deck */}
+    <rect x="62" y="53" width="252" height="3" fill="#001F4D" opacity="0.08" rx="0.5"/>
+    {/* Containers on deck - viewed from side, so containers appear as stacked rectangles */}
+    {/* Each "bay" is one container wide from side view, stacked high */}
+    {/* Bay 1-6 bottom tier (h=8 for side-view 40ft proportion) */}
+    {[0,1,2,3,4,5].map(i => (
+      <Container key={`b${i}`} x={65+i*39} y={42} w={37} h={10} color={['#003B7B','#2E7D32','#004D73','#37474F','#003B7B','#8B1A1A'][i]} opacity={[0.22,0.18,0.20,0.16,0.18,0.14][i]} label={i===0||i===4?'KMTC':''}/>
+    ))}
+    {/* Tier 2 */}
+    {[0,1,2,3,4,5].map(i => (
+      <Container key={`t${i}`} x={65+i*39} y={30} w={37} h={10} color={['#004D73','#003B7B','#8B1A1A','#1A237E','#2E7D32','#003B7B'][i]} opacity={[0.18,0.20,0.14,0.16,0.14,0.16][i]} label={i===1||i===5?'KMTC':''}/>
+    ))}
+    {/* Tier 3 (top, fewer) */}
+    {[0,1,2,3,4].map(i => (
+      <Container key={`u${i}`} x={75+i*39} y={18} w={37} h={10} color={['#003B7B','#37474F','#004D73','#003B7B','#2E7D32'][i]} opacity={[0.14,0.12,0.14,0.12,0.10][i]} label={i===0||i===3?'KMTC':''}/>
+    ))}
+    {/* Bridge / accommodation block */}
+    <rect x="302" y="18" width="32" height="36" rx="1" fill="#001F4D" opacity="0.14"/>
+    <rect x="304" y="20" width="28" height="5" rx="0.5" fill="#4DA8E8" opacity="0.10"/>
+    <rect x="304" y="27" width="28" height="4" rx="0.5" fill="#4DA8E8" opacity="0.07"/>
+    <rect x="304" y="33" width="28" height="4" rx="0.5" fill="#4DA8E8" opacity="0.05"/>
+    {/* Radar mast */}
+    <line x1="318" y1="18" x2="318" y2="8" stroke="#001F4D" strokeWidth="1.2" opacity="0.10"/>
+    <line x1="312" y1="10" x2="324" y2="10" stroke="#001F4D" strokeWidth="0.8" opacity="0.08"/>
+    {/* Funnel */}
+    <path d="M330,8 L332,18 L345,18 L347,8 Z" fill="#001F4D" opacity="0.14"/>
+    <rect x="332" y="11" width="13" height="4" rx="0.5" fill="#B71C1C" opacity="0.12"/>
+    {/* Exhaust */}
+    <ellipse cx="338" cy="5" rx="3" ry="2" fill="#78909C" opacity="0.06"/>
+    {/* Bow bulb hint */}
+    <ellipse cx="50" cy="92" rx="8" ry="4" fill="#001F4D" opacity="0.06"/>
+  </svg>
+);
+
+// Gantry crane — realistic STS crane silhouette
+const PortCrane = ({ className = '', flip = false }) => (
+  <svg className={`absolute pointer-events-none ${className}`} width="120" height="200" viewBox="0 0 120 200" fill="none" style={flip ? {transform:'scaleX(-1)'} : {}}>
+    {/* Left leg */}
+    <rect x="25" y="40" width="5" height="155" fill="#003B7B" opacity="0.08"/>
+    {/* Right leg */}
+    <rect x="65" y="40" width="5" height="155" fill="#003B7B" opacity="0.08"/>
+    {/* Cross beam (top) */}
+    <rect x="22" y="38" width="52" height="6" fill="#003B7B" opacity="0.10"/>
+    {/* Boom (seaward) — long horizontal arm */}
+    <path d="M22,38 L-10,32 L-8,28 L22,34 Z" fill="#003B7B" opacity="0.07"/>
+    {/* Boom (landward) — shorter back arm */}
+    <path d="M74,38 L110,32 L112,36 L74,42 Z" fill="#003B7B" opacity="0.06"/>
+    {/* A-frame / apex structure */}
+    <path d="M40,38 L48,8 L56,38" stroke="#003B7B" strokeWidth="3" fill="none" opacity="0.08"/>
+    {/* Forestay cable (boom to apex) */}
+    <line x1="48" y1="8" x2="-8" y2="30" stroke="#003B7B" strokeWidth="0.8" opacity="0.06"/>
+    {/* Backstay cable */}
+    <line x1="48" y1="8" x2="112" y2="34" stroke="#003B7B" strokeWidth="0.8" opacity="0.05"/>
+    {/* Trolley on boom */}
+    <rect x="8" y="33" width="8" height="4" fill="#003B7B" opacity="0.07"/>
+    {/* Spreader cables */}
+    <line x1="10" y1="37" x2="8" y2="48" stroke="#003B7B" strokeWidth="0.5" opacity="0.06"/>
+    <line x1="14" y1="37" x2="16" y2="48" stroke="#003B7B" strokeWidth="0.5" opacity="0.06"/>
+    {/* Spreader bar */}
+    <rect x="6" y="48" width="12" height="2" fill="#003B7B" opacity="0.06"/>
+    {/* Rail base */}
+    <rect x="18" y="193" width="60" height="3" rx="0.5" fill="#003B7B" opacity="0.06"/>
+  </svg>
+);
+
+// ===== Glass Card =====
+const Card = ({ icon, iconBg = 'bg-kmtc-sky/15', title, children, pill, dark = false, className = '' }) => {
+  const base = dark ? 'card-ocean' : 'card-light';
+  return (
+    <div className={`${base} card-shine relative rounded-2xl p-7 transition-all duration-300 cursor-default overflow-hidden ${className}`}>
+      {icon && <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl mb-5 ${iconBg}`}>{icon}</div>}
+      {pill && <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase mb-3 ${dark ? 'bg-white/10 text-sky-200' : 'bg-kmtc-sky/10 text-kmtc-blue'}`}>{pill}</span>}
+      {title && <h3 className={`text-lg font-bold mb-2 ${dark ? 'text-white' : 'text-kmtc-navy'}`}>{title}</h3>}
+      <p className={`text-sm leading-relaxed ${dark ? 'text-sky-100/70' : 'text-slate-600'}`}>{children}</p>
+    </div>
+  );
+};
+
+// ===== Info Box =====
+const InfoBox = ({ children, dark = false }) => (
+  <div className={`relative mt-7 w-full max-w-3xl rounded-2xl px-8 py-6 overflow-hidden ${dark ? 'bg-white/8 border border-white/10' : 'bg-kmtc-sky/8 border border-kmtc-sky/15'}`}>
+    <div className="absolute top-0 left-0 w-[3px] h-full bg-gradient-to-b from-kmtc-sky to-kmtc-blue" />
+    <p className={`text-sm leading-relaxed pl-2 ${dark ? 'text-sky-100/80' : 'text-slate-700'}`}>{children}</p>
+  </div>
+);
+
+// ===== Animated Wrapper =====
+const AnimIn = ({ children, delay = 0, className = '' }) => (
+  <div className={`opacity-0 animate-slide-up ${className}`} style={{ animationDelay: `${delay}ms`, animationFillMode: 'forwards' }}>
+    {children}
+  </div>
+);
+
+// ===== Pill =====
+const Pill = ({ children, dark = false }) => (
+  <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase ${dark ? 'bg-white/10 text-sky-200' : 'bg-kmtc-sky/10 text-kmtc-blue border border-kmtc-sky/15'}`}>{children}</span>
+);
+
+// ===== Slides =====
+const slides = [
+  // 0: Title (Hero ocean view)
+  { bg: 'bg-ocean-hero', wave: 'hero', content: () => (
+    <div className="flex flex-col items-center justify-center text-center relative z-10">
+      <AnimIn><div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/60 backdrop-blur-md border border-white/40 text-kmtc-blue text-sm font-semibold tracking-wide mb-8 shadow-sm">
+        <span className="w-2 h-2 rounded-full bg-kmtc-sky animate-pulse-slow" /> KMTC JAPAN 新人教育資料
+      </div></AnimIn>
+      <AnimIn delay={150}><h1 className="text-6xl md:text-7xl font-black text-kmtc-navy leading-tight mb-4 drop-shadow-sm">開発推進チーム</h1></AnimIn>
+      <AnimIn delay={300}><p className="text-xl md:text-2xl font-light text-kmtc-blue/70 tracking-widest mb-6">Development Promotion Team</p></AnimIn>
+      <AnimIn delay={450}><p className="text-base text-kmtc-navy/50 font-medium">〜 コンテナ船船会社の新たな挑戦 〜</p></AnimIn>
+    </div>
+  )},
+
+  // 1: Agenda
+  { bg: 'bg-ocean-light', wave: 'light', content: () => (
+    <div className="w-full max-w-2xl relative z-10">
+      <AnimIn><Pill>Agenda</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-kmtc-navy mt-3 mb-2">本日の内容</h2></AnimIn>
+      <AnimIn delay={120}><p className="text-slate-500 mb-8">チームの全体像をお伝えします</p></AnimIn>
+      <AnimIn delay={200}>
+        <ol className="space-y-3">
+          {['開発推進チームとは','AI社員「港 拓海」について','チームの業務内容','現在の体制と課題','チームのミッションと価値観','新メンバーに期待すること'].map((item, i) => (
+            <li key={i} className="flex items-center gap-5 px-6 py-4 rounded-2xl card-light hover:translate-x-1 transition-all duration-200 cursor-default">
+              <span className="text-sm font-extrabold text-kmtc-sky font-mono min-w-[28px]">{String(i+1).padStart(2,'0')}</span>
+              <span className="text-base font-medium text-kmtc-navy">{item}</span>
+            </li>
+          ))}
+        </ol>
+      </AnimIn>
+    </div>
+  )},
+
+  // 2: What is DPT
+  { bg: 'bg-ocean-light', wave: 'light', content: () => (
+    <div className="w-full max-w-4xl relative z-10">
+      <AnimIn><Pill>About</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-kmtc-navy mt-3 mb-4">開発推進チームとは</h2></AnimIn>
+      <AnimIn delay={150}><p className="text-lg leading-relaxed text-slate-700 max-w-3xl">
+        KMTC Japan内に新設されたチームであり、<br/>
+        <strong className="text-kmtc-blue">今までのコンテナ船船会社にはない新たなサービス・取り組み</strong>を通じて、<br/>
+        業界の標準を刷新することを目指しています。
+      </p></AnimIn>
+      <AnimIn delay={250}><InfoBox>従来の固定概念にとらわれず、新しいアイディアを積極的に試し、コンテナ船業界に革新をもたらすことがチームの存在意義です。</InfoBox></AnimIn>
+    </div>
+  )},
+
+  // 3: AI Employee
+  { bg: 'bg-ocean-mid wave-bottom', wave: 'dark', content: () => (
+    <div className="w-full max-w-5xl relative z-10">
+      <AnimIn><Pill dark>Key Person</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-white mt-3 mb-2">AI社員「港 拓海」</h2></AnimIn>
+      <AnimIn delay={120}><p className="text-sky-200/60 mb-8">みなと たくみ ― 開発推進チームの中核となる存在</p></AnimIn>
+      <AnimIn delay={200}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Card dark icon="💼" iconBg="bg-blue-400/15" title="営業">顧客への提案活動や問い合わせ対応をAI社員として実施</Card>
+          <Card dark icon="🤝" iconBg="bg-cyan-400/15" title="カスタマーサービス">顧客からの各種問い合わせに対して迅速かつ丁寧に対応</Card>
+          <Card dark icon="📄" iconBg="bg-emerald-400/15" title="ドキュメント業務">各種書類の作成・管理など事務的な業務を担当</Card>
+        </div>
+      </AnimIn>
+    </div>
+  )},
+
+  // 4: Behind the Scenes
+  { bg: 'bg-ocean-light', wave: 'light', content: () => (
+    <div className="w-full max-w-3xl flex flex-col items-center relative z-10">
+      <AnimIn><Pill>Structure</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-kmtc-navy mt-3 mb-2 text-center">「港 拓海」の裏側</h2></AnimIn>
+      <AnimIn delay={120}><p className="text-slate-500 mb-10 text-center">実際には「中の人」としてチームメンバーが顧客対応を行っています</p></AnimIn>
+      <AnimIn delay={200}>
+        <div className="flex flex-col items-center gap-0">
+          <div className="px-12 py-5 rounded-2xl bg-gradient-to-r from-kmtc-blue to-kmtc-sky font-bold text-lg text-white shadow-lg shadow-kmtc-sky/30">港 拓海（AI社員）</div>
+          <div className="w-0.5 h-8 bg-gradient-to-b from-kmtc-sky to-transparent" />
+          <div className="px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs text-slate-500 mb-1">実際の運用</div>
+          <div className="w-0.5 h-8 bg-gradient-to-b from-slate-300 to-transparent" />
+          <div className="flex flex-wrap gap-4 justify-center mt-2">
+            <div className="px-8 py-3.5 rounded-xl bg-white border border-slate-200 font-semibold text-slate-600 shadow-sm">メンバー A</div>
+            <div className="px-8 py-3.5 rounded-xl bg-white border border-slate-200 font-semibold text-slate-600 shadow-sm">メンバー B</div>
+            <div className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-kmtc-sky/10 to-blue-500/10 border-2 border-kmtc-sky/40 font-semibold text-kmtc-blue shadow-md shadow-kmtc-sky/10 animate-float">新メンバー（あなた）</div>
+          </div>
+        </div>
+      </AnimIn>
+      <AnimIn delay={350}><InfoBox>現在は<strong className="text-kmtc-blue">2名体制</strong>で顧客対応を行っています。新メンバーの加入により、チームの活動をさらに拡大していきます。</InfoBox></AnimIn>
+    </div>
+  )},
+
+  // 5: Challenges
+  { bg: 'bg-ocean-light', wave: 'light', content: () => (
+    <div className="w-full max-w-4xl relative z-10">
+      <AnimIn><Pill>Challenge</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-kmtc-navy mt-3 mb-2">現在の課題</h2></AnimIn>
+      <AnimIn delay={120}><p className="text-slate-500 mb-8">チームが直面している2つの課題</p></AnimIn>
+      <AnimIn delay={200}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Card icon="⚠️" iconBg="bg-amber-500/15" title="人員リソースの不足">2名体制のため日常の顧客対応でギリギリの状態が続いている</Card>
+          <Card icon="🔧" iconBg="bg-rose-500/15" title="開発業務の遅れ">顧客対応に追われ、本来注力すべき新サービスの開発に十分な時間を割けていない</Card>
+        </div>
+      </AnimIn>
+      <AnimIn delay={300}><InfoBox>だからこそ、<strong className="text-kmtc-blue">新メンバーの力が必要</strong>です。あなたの参加により、チームの開発力を大きく前進させることが期待されています。</InfoBox></AnimIn>
+    </div>
+  )},
+
+  // 6: Mission (ocean deep)
+  { bg: 'bg-ocean-deep wave-bottom', wave: 'dark', content: () => (
+    <div className="flex flex-col items-center justify-center text-center max-w-3xl relative z-10">
+      <AnimIn><Pill dark>Mission</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-white mt-3 mb-10">チームのミッション</h2></AnimIn>
+      <AnimIn delay={200}><p className="text-5xl md:text-6xl font-black leading-tight text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-white to-cyan-200 mb-8">船会社として、<br/>新たな標準を考え、<br/>実行に移す</p></AnimIn>
+      <AnimIn delay={350}><p className="text-lg text-sky-200/60 leading-relaxed">アイディアを出し、試し、形にしていく。<br/>これまでの業界常識を超えた価値を創り出す。</p></AnimIn>
+    </div>
+  )},
+
+  // 7: Values
+  { bg: 'bg-ocean-light', wave: 'light', content: () => (
+    <div className="w-full max-w-5xl relative z-10">
+      <AnimIn><Pill>Values</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-kmtc-navy mt-3 mb-8">チームの価値観</h2></AnimIn>
+      <AnimIn delay={200}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Card icon="🚀" iconBg="bg-indigo-500/15" pill="Core Value" title="積極的な挑戦">新たなチームだからこそ、固定概念に縛られない。従来のチームでは消極的にならざるを得なかった取り組みに積極的にチャレンジできる。</Card>
+          <Card icon="💡" iconBg="bg-amber-500/15" pill="Core Value" title="失敗を恐れない">失敗してもいい。大切なのは挑戦することそのもの。失敗から学び、次に活かす文化がある。</Card>
+          <Card icon="🎯" iconBg="bg-cyan-500/15" pill="Core Value" title="自由な発想">色んなアイディアを出し、試していく。やりたいことをやれるチーム。あなたの発想が次のサービスになるかもしれない。</Card>
+          <Card icon="🔄" iconBg="bg-emerald-500/15" pill="Core Value" title="標準の刷新">既存のやり方を疑い、より良い方法を模索し、新たな業界標準を作り上げていく。</Card>
+        </div>
+      </AnimIn>
+    </div>
+  )},
+
+  // 8: Workflow
+  { bg: 'bg-ocean-mid wave-bottom', wave: 'dark', content: () => (
+    <div className="w-full max-w-5xl relative z-10">
+      <AnimIn><Pill dark>Workflow</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-white mt-3 mb-8">業務の流れ</h2></AnimIn>
+      <AnimIn delay={200}>
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+          {[['1','アイディア創出'],['2','検討・企画'],['3','プロトタイプ開発'],['4','テスト・検証'],['5','実装・展開']].map(([n, label], i) => (
+            <React.Fragment key={i}>
+              {i > 0 && <span className="text-sky-300/40 text-lg">→</span>}
+              <div className="relative card-ocean rounded-2xl px-6 py-4 text-center font-semibold text-sm text-sky-100 min-w-[110px]">
+                <span className="absolute -top-2 -left-2 w-6 h-6 rounded-full bg-gradient-to-r from-kmtc-sky to-cyan-400 flex items-center justify-center text-[10px] font-extrabold text-white shadow-md">{n}</span>
+                {label}
+              </div>
+            </React.Fragment>
+          ))}
+        </div>
+      </AnimIn>
+      <AnimIn delay={350}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <Card dark icon="👥" iconBg="bg-cyan-400/15" title="顧客対応業務">港 拓海として営業・CS・ドキュメント業務を遂行。チーム全員で分担。</Card>
+          <Card dark icon="⚡" iconBg="bg-blue-400/15" title="開発業務">新サービス・新機能の企画から実装まで。今後さらに注力していく領域。</Card>
+        </div>
+      </AnimIn>
+    </div>
+  )},
+
+  // 9: Expectations
+  { bg: 'bg-ocean-light', wave: 'light', content: () => (
+    <div className="w-full max-w-5xl relative z-10">
+      <AnimIn><Pill>Expectations</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-kmtc-navy mt-3 mb-8">新メンバーに期待すること</h2></AnimIn>
+      <AnimIn delay={200}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Card icon="📚" iconBg="bg-emerald-500/15" title="業務の習得">まずは港 拓海としての顧客対応業務を学び、チームの一員として活躍してください</Card>
+          <Card icon="💬" iconBg="bg-amber-500/15" title="アイディアの発信">新しい視点からの意見やアイディアを積極的に発信してください。新人だからこそ見える改善点があります</Card>
+          <Card icon="⚡" iconBg="bg-indigo-500/15" title="開発への参加">顧客対応と並行して、新サービスの開発にも参加し、チームの開発力を底上げしてください</Card>
+        </div>
+      </AnimIn>
+      <AnimIn delay={350}><InfoBox>あなたの加入は、チームが次のステージへ進むための<strong className="text-kmtc-blue">大きな一歩</strong>です。一緒に、コンテナ船業界の新しい標準を作っていきましょう。</InfoBox></AnimIn>
+    </div>
+  )},
+
+  // 10: Appeal
+  { bg: 'bg-ocean-mid wave-bottom', wave: 'dark', content: () => (
+    <div className="flex flex-col items-center justify-center text-center max-w-3xl relative z-10">
+      <AnimIn><Pill dark>Why Join Us</Pill></AnimIn>
+      <AnimIn delay={80}><h2 className="text-4xl font-extrabold text-white mt-3 mb-10">このチームのやりがい</h2></AnimIn>
+      <AnimIn delay={200}><p className="text-5xl md:text-6xl font-black leading-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-orange-200 mb-10">やりたいことを、<br/>やれるチーム。</p></AnimIn>
+      <AnimIn delay={350}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full max-w-2xl">
+          <Card dark icon="🔓" iconBg="bg-amber-400/15" title="固定概念からの解放">既存チームでは実現が難しかった取り組みも、このチームなら自由にチャレンジできる</Card>
+          <Card dark icon="🌱" iconBg="bg-emerald-400/15" title="挑戦を歓迎する文化">失敗を恐れず、色んなことにチャレンジできる環境がある</Card>
+        </div>
+      </AnimIn>
+    </div>
+  )},
+
+  // 11: Closing
+  { bg: 'bg-ocean-hero', wave: 'hero', content: () => (
+    <div className="flex flex-col items-center justify-center text-center relative z-10">
+      <AnimIn><div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-white/60 backdrop-blur-md border border-white/40 text-kmtc-blue text-sm font-semibold tracking-wide mb-8 shadow-sm">
+        <span className="w-2 h-2 rounded-full bg-kmtc-sky animate-pulse-slow" /> Development Promotion Team
+      </div></AnimIn>
+      <AnimIn delay={200}><h1 className="text-5xl md:text-6xl font-black text-kmtc-navy leading-tight mb-6 drop-shadow-sm">一緒に、<br/>新しい標準を<br/>つくりましょう。</h1></AnimIn>
+      <AnimIn delay={400}><p className="text-base text-kmtc-blue/60 mt-4 font-medium">KMTC Japan 開発推進チーム</p></AnimIn>
+      <AnimIn delay={500}><p className="text-sm text-kmtc-navy/40 mt-2">ようこそ、チームへ。</p></AnimIn>
+    </div>
+  )},
+];
+
+// ===== Main App =====
+const App = () => {
+  const [current, setCurrent] = useState(0);
+  const [slideKey, setSlideKey] = useState(0);
+  const total = slides.length;
+
+  const go = useCallback((dir) => {
+    setCurrent(prev => {
+      const next = prev + dir;
+      if (next >= 0 && next < total) { setSlideKey(k => k + 1); return next; }
+      return prev;
+    });
+  }, [total]);
+
+  const goTo = useCallback((i) => { setCurrent(i); setSlideKey(k => k + 1); }, []);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); go(1); }
+      if (['ArrowLeft','ArrowUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [go]);
+
+  useEffect(() => {
+    let startX = 0;
+    const ts = (e) => { startX = e.touches[0].clientX; };
+    const te = (e) => { const diff = startX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) go(diff > 0 ? 1 : -1); };
+    window.addEventListener('touchstart', ts);
+    window.addEventListener('touchend', te);
+    return () => { window.removeEventListener('touchstart', ts); window.removeEventListener('touchend', te); };
+  }, [go]);
+
+  const slide = slides[current];
+  const SlideContent = slide.content;
+  const isDark = slide.wave === 'dark' || slide.wave === 'hero';
+  const progress = ((current + 1) / total) * 100;
+  const num = String(current + 1).padStart(2, '0');
+
+  return (
+    <>
+      {/* Progress */}
+      <div className="fixed top-0 left-0 h-1 z-50 bg-gradient-to-r from-kmtc-blue via-kmtc-sky to-cyan-400 transition-all duration-500 ease-out shadow-sm shadow-kmtc-sky/30" style={{ width: `${progress}%` }} />
+
+      {/* Corrugation texture overlay */}
+      <div className={`corrugation-bg ${isDark ? 'corrugation-dark' : ''}`} />
+
+      {/* Slide */}
+      <div key={slideKey} className={`absolute inset-0 ${slide.bg} transition-colors duration-500`}>
+        <OceanWaves variant={slide.wave} />
+        <div className="relative z-10 w-full h-full flex items-center justify-center px-6 md:px-20 pb-20 pt-4">
+          <SlideContent />
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-3.5 py-2.5 rounded-full backdrop-blur-xl shadow-lg transition-colors ${isDark ? 'bg-kmtc-navy/70 border border-white/10 shadow-black/30' : 'bg-white/70 border border-kmtc-sky/15 shadow-kmtc-blue/10'}`}>
+        <button onClick={() => go(-1)} disabled={current === 0}
+          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all disabled:opacity-20 disabled:cursor-not-allowed border ${isDark ? 'border-white/10 text-white/70 hover:bg-white/10 hover:text-white' : 'border-slate-200 text-kmtc-blue/60 hover:bg-kmtc-sky/10 hover:text-kmtc-blue'}`}>
+          ◀
+        </button>
+        <div className="flex gap-1.5 items-center px-1">
+          {slides.map((_, i) => (
+            <button key={i} onClick={() => goTo(i)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? `w-5 bg-gradient-to-r from-kmtc-blue to-kmtc-sky` : `w-1.5 ${isDark ? 'bg-white/15 hover:bg-white/30' : 'bg-kmtc-blue/15 hover:bg-kmtc-blue/30'}`}`}
+            />
+          ))}
+        </div>
+        <span className={`text-xs font-semibold font-mono min-w-[50px] text-center ${isDark ? 'text-white/40' : 'text-kmtc-blue/40'}`}>{num} / {total}</span>
+        <button onClick={() => go(1)} disabled={current === total - 1}
+          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all disabled:opacity-20 disabled:cursor-not-allowed border ${isDark ? 'border-white/10 text-white/70 hover:bg-white/10 hover:text-white' : 'border-slate-200 text-kmtc-blue/60 hover:bg-kmtc-sky/10 hover:text-kmtc-blue'}`}>
+          ▶
+        </button>
+      </nav>
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
